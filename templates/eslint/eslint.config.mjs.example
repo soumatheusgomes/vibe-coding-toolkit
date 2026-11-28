@@ -6,6 +6,13 @@
 //   - the paths in the import-x zones and in quality/no-direct-data-access
 //   - the framework blocks, commented out below
 //   - the globalIgnores list
+//   - on a plain-JavaScript project, or one with no import boundaries yet:
+//     delete the three TypeScript/import-x imports at the top of this file
+//     together with the blocks that use them (the `...tseslint.configs.strict`
+//     spread, the import-x plugin block, and the `@typescript-eslint/*` rules).
+//     Left in place on a project that did not install those packages, the file
+//     does not fail on a rule -- it fails to load at all, and `npm run lint`
+//     never runs.
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";

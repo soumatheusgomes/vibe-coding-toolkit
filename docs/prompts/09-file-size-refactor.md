@@ -46,12 +46,13 @@ utility module. If none of these seams exists in the file, the instruction
 is to say so and stop — inventing an abstraction just to satisfy the linter
 trades a visible problem for an invisible one.
 
-The second mechanism is pacing: **one file at a time, one commit per file**,
-with tests and type checks between each. Splitting six files in one commit
-means that when something breaks, you do not know which extraction caused
-it. The third is preservation: the original file's public exports remain,
-with the same names and signatures. Importers should not even know the
-file was split.
+The second mechanism is pacing: **one file at a time, one verified checkpoint
+per file** — a commit when commits are authorized, otherwise a clean tree plus
+the recorded check results — with tests and type checks between each. Splitting
+six files into a single change means that when something breaks, you do not
+know which extraction caused it. The third is preservation: the original
+file's public exports remain, with the same names and signatures. Importers
+should not even know the file was split.
 
 Finally, the prompt requires the final count to come from rerunning the
 command, never from mentally adding up what was done.
@@ -132,6 +133,13 @@ disappear entirely, and only when you say so explicitly before doing it.
 
 ## 4. One file at a time
 
+Commits change history and need their own authorization. This is a refactoring
+request, and the shortcut above authorizes the split, not the commits. Prompt 05
+states the rule for parallel work — implementers do not commit, and the
+coordinator commits only when authorized — and the same rule applies here. If
+commits are not authorized, the checkpoint is the verified state of the file,
+not a new commit.
+
 For each file in the batch, in order:
 
   a. make the split
@@ -139,7 +147,10 @@ For each file in the batch, in order:
   c. run [TEST_COMMAND]
   d. run [LINT_COMMAND] and confirm the file is no longer reported, and
      that no NEW violation appeared anywhere
-  e. commit, with a message naming the file and the seam you cut on
+  e. commit, with a message naming the file and the seam you cut on — only
+     when commits are authorized. Otherwise stop here, report the file as
+     verified, and go on without touching history; a commit you were not
+     asked for is a change to the repository, not a checkpoint
   f. only then move to the next file
 
 If b, c, or d fails, fix it before moving on. Do not proceed with a

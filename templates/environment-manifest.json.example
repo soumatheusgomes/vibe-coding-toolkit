@@ -419,8 +419,9 @@
       "allow_provider_model_billing_or_proxy_switch": false
     },
     "codex_requested_permissions": {
-      "approval_policy": "never",
-      "sandbox_mode": "danger-full-access",
+      "approval_policy": null,
+      "sandbox_mode": null,
+      "requested_by_user": null,
       "effective_cli_status": "pending",
       "effective_desktop_status": "pending"
     }

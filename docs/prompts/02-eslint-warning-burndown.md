@@ -96,9 +96,11 @@ where "fixing" it is expensive or risky (e.g. a size cap tripped mainly in
 generated or test files). State it with real numbers: file count, line
 count, estimated new files/functions if applicable. Then present options:
 
-- **(A) Fix every violation fully.** Default if there's no response — the
+- **(A) Fix every violation fully.** The fallback when nobody can answer — the
   fully-correct option is the safe assumption when scope wasn't explicitly
-  narrowed.
+  narrowed. It is a fallback, not a license to skip the gate: use it only after
+  stating that no answer arrived and how long you waited, or when the user
+  declared the run unattended.
 - **(B) Fix most, track the rest as tracked debt.** Fix the cheap majority;
   leave the expensive tail as an explicit, visible exception (comment +
   issue/ticket reference), not a silent suppression.
@@ -106,8 +108,12 @@ count, estimated new files/functions if applicable. Then present options:
   not a warning fix — say so explicitly in the plan and in any PR. Never
   present it as if the code got cleaner.**
 
-Wait for a decision before implementing anything in this area. Everything
-outside the flagged risk area proceeds regardless of which option is picked.
+Wait for a decision before implementing anything in this area. Ask once, in
+one message, with the numbers above; do not re-ask. If no answer arrives and
+the fallback above applies, say which option you are taking and why, and keep
+the flagged files in a separate commit from everything else so the decision
+stays reversible. Everything outside the flagged risk area proceeds regardless
+of which option is picked.
 
 ## 2. Success criteria — commands, not prose
 State every criterion as a command and its expected output, e.g.:
@@ -177,9 +183,10 @@ At the decision gate, it identifies the six legacy files as the expensive,
 risky area, with real line and file counts, and presents the three options:
 fix everything, fix most and track the rest as technical debt, or loosen
 the rule's limit just for those six files (explicitly stating that this is
-a config change, not code cleanup). Without your response, it assumes
-option A by default and continues fixing the rest of the project while it
-waits. Then it splits work into waves of disjoint files, with each known
+a config change, not code cleanup). It then waits on those six files and
+keeps fixing the rest of the project meanwhile; without your response it
+states that it is taking option A, and isolates that work in its own
+commit. Then it splits work into waves of disjoint files, with each known
 pitfall copied into the brief (e.g. "this extraction must not change the
 exported function's inferred return type"), runs specialist reviewers for
 each wave, and only checks off the final checklist after actually rerunning

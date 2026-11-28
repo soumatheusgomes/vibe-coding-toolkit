@@ -106,14 +106,16 @@ Without an active hook on that surface, use `rtk git status`, for example. For c
 
 ## Permissions and persistence
 
-The setup prompt requests full access without routine approvals. In the CLI using the documented sandbox keys, the corresponding block in `~/.codex/config.toml` is:
+Setup does not change approval or sandbox settings. Prompting is the confirmation gate that stops an agent before an irreversible command; turning it off is the user's decision, not a setup step, and it is not implied by "prepare my machine".
+
+If the user asks for less prompting, the documented sandbox keys are, in `~/.codex/config.toml`:
 
 ```toml
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
 ```
 
-These options grant broad filesystem and network access, as described in the [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference). Back up the existing file and incorporate the block without replacing model, provider, or MCP settings. Use this mode only in its authorized context, such as the requested setup.
+These grant broad filesystem and network access, as described in the [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference). Before writing them, state three things the user cannot see from the block itself: the file is global, so the change applies to every future session and every project rather than to the requested setup; the two keys together remove both the prompt and the sandbox, which is more than "fewer interruptions"; and reverting them means editing the same file again. Prefer a narrower profile when the installation supports one. Back up the existing file, incorporate the block without replacing model, provider, or MCP settings, and record the previous values in `docs/setup.md` so the revert is a fact rather than a memory.
 
 Versions and surfaces may also expose their own permission profiles. Check the mechanism supported by the current installation and verify the effective state in a new session. Organization policies and operating-system permissions can limit the result. A configured CLI does not prove the desktop application or an already-open session received the same permissions.
 

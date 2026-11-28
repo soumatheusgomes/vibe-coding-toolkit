@@ -163,6 +163,14 @@ Every item here is a real edit against what step 1 found, not a review:
   you delete it, also delete its two imports at the top of the file and
   its two entries in the test-file block, or ESLint fails on an unknown
   rule id
+- TypeScript: the config imports `typescript-eslint` and spreads
+  `...tseslint.configs.strict`, and turns on `@typescript-eslint/*` rules.
+  On a plain-JavaScript project — a case this prompt supports — those
+  packages were deliberately not installed in step 2, so the import fails
+  at load time with `ERR_MODULE_NOT_FOUND` and `npm run lint` never runs
+  a single file. Delete the import, the spread and every
+  `@typescript-eslint/*` entry. Verify by running the linter: a config
+  that cannot load prints this error before any finding
 - the quality/no-direct-console "off" block: point it at the real log
   adapter, or delete the block if there is none
 - the `globals` list: add what this project's runtime actually provides

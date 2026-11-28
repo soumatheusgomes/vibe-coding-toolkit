@@ -221,7 +221,7 @@ This prompt's instructions and my explicit preferences take precedence over skil
 
 ### Codex
 
-Configure full access, networking and no routine approval prompts through officially supported mechanisms, with persistence when available.
+Prepare the permissions the features above actually need. Do not disable approval prompts or the sandbox as part of routine setup: an agent that removes its own confirmation gate persists a decision the user never made, and every later command on this machine runs unconfirmed. If the user explicitly asks for less prompting, show the exact configuration it writes, whether it applies to one project or to every future session, and how to revert it, then apply it only for that request. Leave the default prompting behavior intact otherwise.
 
 Distinguish CLI, desktop app, operating system and organization permissions. Verify every context used.
 

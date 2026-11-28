@@ -82,8 +82,11 @@ Set up ESLint 9 (flat config, `eslint.config.mjs`) matching this taste:
 - A small number of **project-authored rules** encode architecture/domain invariants
   that no off-the-shelf rule expresses.
 - **Formatting is not ESLint's job.** A separate formatter (Prettier/Biome/dprint) owns
-  quote style, semicolons, `eqeqeq`-style stuff, line-wrapping. Don't duplicate that
-  here.
+  quote style, semicolons, line-wrapping. Don't duplicate that here. Note what is *not*
+  formatting: no formatter rewrites `==` into `===`, because that changes evaluation
+  semantics. `eqeqeq` (or Biome's `noDoubleEquals`, which is a lint rule and not a
+  formatter option) therefore stays a lint concern in every setup that wants it — never
+  assume a formatter covers it.
 - **Type-aware linting is a separate, focused tier** — it's powerful but too slow
   and memory-hungry to run on every commit at scale (see §8).
 
@@ -251,6 +254,7 @@ Two tiers only. Nothing in between.
 ```js
 "no-var": "error",
 "prefer-const": "error",
+"eqeqeq": ["error", "smart"], // no formatter covers this; see §3
 "no-empty": ["error", { allowEmptyCatch: true }],
 
 "@typescript-eslint/no-require-imports": "error",
@@ -339,10 +343,16 @@ surface in the editor and in `npm run lint` output, but never fail CI or block a
 "jsx-a11y/no-static-element-interactions": "warn",
 ```
 
-**Formatting rules do not belong here at all** — no `eqeqeq`, quote style, semicolons,
+**Formatting rules do not belong here at all** — no quote style, semicolons, or
 line-wrapping. If your formatter (Prettier/Biome/dprint) already owns one of these,
 leave a one-line comment saying so instead of just silently omitting it — otherwise
 future-you wonders why an "obvious" rule is missing.
+
+`eqeqeq` is the exception that proves the rule: it is not formatting. No formatter
+rewrites `==` into `===`, so a setup that drops `eqeqeq` because "the formatter has it"
+ends with nothing checking loose equality anywhere. Configure it here (Biome users get
+the equivalent from `lint/suspicious/noDoubleEquals`, which is also a lint rule) or
+record the deliberate decision to live without it.
 
 ## 4. Ignores (baseline)
 
@@ -567,8 +577,9 @@ Run the lint command for real, read the actual output, and fix or consciously re
   (file/function size — §5, §7.1), not line *width*. If the target project wants a
   character cap per line, that's an intentional addition on top of this, not something
   carried over from here.
-- **No formatting rules of any kind** in ESLint — quote style, semicolons, `eqeqeq`,
-  wrapping. That's a separate formatter's job (§3).
+- **No formatting rules of any kind** in ESLint — quote style, semicolons, wrapping.
+  That's a separate formatter's job (§3). `eqeqeq` is a lint rule, not a formatting
+  one: it is part of the ESLint set above, because no formatter rewrites `==`.
 - **No broad type-aware preset** — the separate greenfield gate checks two async
   hazards; existing code adopts them through measured warnings (§8).
 ````
